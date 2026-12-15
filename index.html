@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ember Days Postcard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg:           #0d0c0a;
+            --sidebar:      #141310;
+            --surface:      #1c1b18;
+            --surface-hi:   #232118;
+            --border:       #2a2824;
+            --text:         #c4bdb1;
+            --muted:        #969082;
+            --dim:          #282622;
+            --accent:       #c8a470;
+            --accent-lo:    #8a7050;
+            --font:         'JetBrains Mono', 'Courier New', monospace;
+        }
+
+        html, body {
+            height: 100%;
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font);
+            font-size: 11px;
+            overflow: hidden;
+        }
+
+        /* ── LAYOUT ─────────────────────────────── */
+
+        .app {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* ── SIDEBAR ────────────────────────────── */
+
+        .sidebar {
+            width: 236px;
+            flex-shrink: 0;
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sidebar-head {
+            padding: 18px 16px 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .sidebar-title {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--accent);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            margin-bottom: 3px;
+        }
+
+        .sidebar-sub {
+            font-size: 9px;
+            color: var(--muted);
+            letter-spacing: 0.08em;
+        }
+
+        .sidebar-body {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .sidebar-body::-webkit-scrollbar { width: 2px; }
+        .sidebar-body::-webkit-scrollbar-track { background: transparent; }
+        .sidebar-body::-webkit-scrollbar-thumb { background: var(--dim); }
+
+        .sidebar-footer {
+            border-top: 1px solid var(--border);
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        /* ── SECTIONS ───────────────────────────── */
+
+        .section { padding: 10px 0 4px; }
+
+        .section-label {
+            padding: 0 16px 6px;
+            font-size: 8px;
+            font-weight: 500;
+            letter-spacing: 0.16em;
+            color: var(--muted);
+            text-transform: uppercase;
+        }
+
+        /* ── CONTROL ROWS ───────────────────────── */
+
+        .ctrl {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            min-height: 24px;
+            padding: 5px 16px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-family: var(--font);
+            color: var(--text);
+            gap: 8px;
+            text-align: left;
+            transition: background 0.1s;
+            outline: none;
+        }
+
+        .ctrl:hover { background: var(--surface); }
+        .ctrl:active { background: var(--surface-hi); }
+
+        .ctrl-name {
+            flex: 1;
+            font-size: 10px;
+            color: var(--muted);
+            letter-spacing: 0.01em;
+        }
+
+        .ctrl-val {
+            font-size: 10px;
+            color: var(--text);
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        /* Active state — accent value text */
+        .ctrl.on .ctrl-val,
+        .ctrl[data-active="true"] .ctrl-val { color: var(--accent); }
+
+        /* ── RULE ───────────────────────────────── */
+
+        .rule {
+            height: 1px;
+            background: var(--border);
+            margin: 4px 16px;
+        }
+
+        /* ── ACTION BUTTONS ─────────────────────── */
+
+        .act-row {
+            display: flex;
+            gap: 5px;
+        }
+
+        .act {
+            flex: 1;
+            padding: 6px 0;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 2px;
+            color: var(--muted);
+            font-family: var(--font);
+            font-size: 9px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.12s;
+            outline: none;
+        }
+
+        a.act { text-decoration: none; }
+
+        .act:hover {
+            border-color: var(--accent-lo);
+            color: var(--text);
+            background: var(--surface-hi);
+        }
+
+        .act.primary {
+            border-color: var(--accent-lo);
+            color: var(--accent);
+        }
+
+        .act.primary:hover {
+            border-color: var(--accent);
+            background: var(--surface-hi);
+        }
+
+        /* control values are <button>s: drop the browser's default button look */
+        button.ctrl-val {
+            background: transparent;
+            border: none;
+            padding: 0;
+            font-family: var(--font);
+            cursor: pointer;
+        }
+        button.ctrl-val:hover { color: var(--accent); }
+
+        /* ── PRESETS ────────────────────────────── */
+
+        .seed-line {
+            font-size: 9px;
+            color: var(--muted);
+            letter-spacing: 0.04em;
+            padding: 2px 0 1px;
+        }
+        .seed-line span { color: var(--text); }
+
+        .preset-select {
+            flex: 2;
+            min-width: 0;
+            padding: 5px 4px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 2px;
+            color: var(--text);
+            font-family: var(--font);
+            font-size: 9px;
+            outline: none;
+            cursor: pointer;
+        }
+        .preset-select:hover { border-color: var(--accent-lo); }
+
+        /* setting pickers are dropdowns */
+        select.ctrl-select {
+            appearance: none;
+            -webkit-appearance: none;
+            background: transparent;
+            border: none;
+            border-bottom: 1px dotted var(--dim, #3a372f);
+            padding: 1px 14px 1px 2px;
+            font-family: var(--font);
+            font-size: 10px;
+            color: var(--text);
+            text-align: right;
+            text-align-last: right;
+            cursor: pointer;
+            outline: none;
+            background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+            background-position: calc(100% - 6px) 55%, calc(100% - 2px) 55%;
+            background-size: 4px 4px, 4px 4px;
+            background-repeat: no-repeat;
+        }
+        select.ctrl-select:hover, select.ctrl-select:focus { color: var(--accent); border-bottom-color: var(--accent-lo); }
+        select.ctrl-select option { background: #1c1b18; color: #e8e2d6; }
+
+        /* lettering slider and offset inputs */
+        .range-wrap { display: flex; align-items: center; gap: 6px; }
+        .range-wrap input[type=range] { width: 70px; accent-color: var(--accent-lo); }
+        .range-val { font-size: 10px; color: var(--text); min-width: 38px; text-align: right; }
+        .num-input {
+            width: 56px; background: transparent; border: none; border-bottom: 1px dotted var(--dim, #3a372f);
+            color: var(--text); font-family: var(--font); font-size: 10px; text-align: right; outline: none;
+        }
+        .num-input:focus { border-bottom-color: var(--accent-lo); }
+        .date-input {
+            background: transparent; border: none; border-bottom: 1px dotted var(--dim, #3a372f);
+            color: var(--text); font-family: var(--font); font-size: 10px; outline: none; color-scheme: dark;
+        }
+        #btn-registration { margin: 8px 0 4px; width: 100%; }
+
+        /* ── STAGE ──────────────────────────────── */
+
+        .stage {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg);
+            padding: 24px;
+            overflow: hidden;
+        }
+
+        #canvas-container { background-color: #F7E6D4; }
+        #canvas-container canvas { display: block; max-height: 92vh; max-width: 100%; width: auto !important; height: auto !important; }
+    </style>
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar">
+        <div class="sidebar-head">
+            <div class="sidebar-title">Ember Days · Postcard</div>
+        </div>
+        <div class="sidebar-body" id="controls"></div>
+        <div class="sidebar-footer">
+            <div class="seed-line">seed <span id="seedDisplay">-</span></div>
+            <div class="act-row">
+                <button class="act" id="btn-preset-save" title="Save the seed and settings as a named preset">save</button>
+                <select class="preset-select" id="savedPresets" title="Load a saved preset"><option value="">load preset…</option></select>
+                <button class="act" id="btn-preset-delete" title="Delete the selected preset">delete</button>
+            </div>
+            <div class="act-row">
+                <button class="act" id="btn-preset-export" title="Download all presets as a .json file">export presets</button>
+                <button class="act" id="btn-preset-import" title="Add presets from a .json file">import presets</button>
+                <input type="file" id="presetFile" accept=".json,application/json" style="display:none">
+            </div>
+            <div class="act-row">
+                <button class="act primary" id="btn-random">randomize</button>
+                <button class="act" id="btn-refresh">refresh</button>
+            </div>
+            <div class="act-row">
+                <button class="act" id="btn-svg">svg</button>
+                <button class="act" id="btn-png">png</button>
+                <button class="act" id="btn-png5">png 5x</button>
+            </div>
+        </div>
+    </aside>
+    <main class="stage"><div id="canvas-container"></div></main>
+</div>
+<script src="p5.min.js"></script>
+<script src="sky.js"></script>
+<script src="sheet.js"></script>
+<script src="card.js"></script>
+<script src="lettering.js"></script>
+<script src="engine.js"></script>
+<script src="index.js"></script>
+<script>
+// Plot button: sends buildSVG() to the AxiDraw plot service (~/claude/self-redaction/plotter).
+// Added only when the page is served from this computer; the hosted page is unchanged.
+(function () {
+    if (!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
+    const svgBtn = document.getElementById('btn-svg') || document.getElementById('svgBtn');
+    const btn = document.createElement('button');
+    btn.className = 'act';
+    btn.id = 'btn-plot';
+    btn.textContent = 'plot';
+    svgBtn.parentNode.append(btn);
+    const open = () => { const svg = plotSVG(); if (svg) AxiPlot.open(svg, { actualSize: true }); };
+    btn.onclick = () => {
+        if (window.AxiPlot) return open();
+        const s = document.createElement('script');
+        s.src = 'http://localhost:8765/plot-button.js';
+        s.onload = open;
+        s.onerror = () => { s.remove(); alert('The plot service is not running.\nStart it with: python3 ~/claude/self-redaction/plotter/plot_server.py'); };
+        document.head.append(s);
+    };
+})();
+</script>
+<script>
+(function () {
+    const btn = document.createElement('button');
+    btn.className = 'act';
+    btn.id = 'btn-serial';
+    btn.textContent = 'Serial Plot';
+    const anchor = document.getElementById('btn-plot') || document.getElementById('btn-svg') || document.getElementById('svgBtn');
+    if (anchor) anchor.after(btn);
+    else document.body.append(btn);
+    const open = () => { const svg = plotSVG(); if (svg) SerialPlot.open(svg, { actualSize: true }); };
+    btn.onclick = () => {
+        if (window.SerialPlot) return open();
+        const s = document.createElement('script');
+        s.src = /^(localhost|127\.0\.0\.1)$/.test(location.hostname)
+            ? 'http://localhost:3467/plotter-serial.js'   // the local redaction-plotter copy, while testing
+            : 'https://lukaszlysakowski.github.io/redaction-plotter/plotter-serial.js';
+        s.onload = open;
+        s.onerror = () => { s.remove(); btn.title = 'Failed to load serial plotter'; };
+        document.head.append(s);
+    };
+})();
+</script>
+</body>
+</html>
