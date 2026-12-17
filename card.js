@@ -1,5 +1,5 @@
 // Ember Days Postcard — the card: geometry, the season's moment, and what shows on the back.
-// A 6 × 4 in card, landscape. The front holds one panel of the ground; the back (flipped over the
+// A 6 × 4 or 7 × 5 in card, landscape. The front holds one panel of the ground; the back (flipped over the
 // long edge, like the triptych) carries only traces of it, kept to the message half: the address
 // half, the stamp corner and the USPS barcode strip (DMM 202.5.1.1: the bottom 5/8 in, from the
 // right edge across 4 3/4 in) stay clear.
@@ -9,14 +9,28 @@
     const sheet = (typeof module !== 'undefined' && module.exports) ? require('./sheet.js') : root;
 
     const IN = 25.4;
-    const CARD = { W: 152.4, H: 101.6 };       // 6 × 4 in
+    // Card sizes, landscape. 4 × 6 in is a postcard; 5 × 7 in mails at the letter rate but keeps the
+    // same barcode strip, so the back's zones are measured from the right and bottom edges.
+    const CARD_SIZES = { '4x6': { W: 152.4, H: 101.6 }, '5x7': { W: 177.8, H: 127 } };
+    const CARD = {}, BOX = {}, BARCODE = {};
     const INSET = 6;
-    const BOX = { x0: INSET, y0: INSET, x1: CARD.W - INSET, y1: CARD.H - INSET };
+    let MESSAGE_RIGHT, cardSize;
     const EARLY = 0.22, LATE = 2.60;           // erosion aggression at the winter solstice, and just before the next
     const TICK_MM = 2.5, THREAD_MM = 4;
     const EDGE_CLEAR = 2;                      // keep traces off the card's own edge
-    const MESSAGE_RIGHT = CARD.W / 2 - 4;      // the message half ends 4 mm short of the centre
-    const BARCODE = { left: CARD.W - 4.75 * IN, top: CARD.H - 0.625 * IN };
+
+    // Lay the card out at one of CARD_SIZES. The objects change in place; MESSAGE_RIGHT is
+    // re-exported, so read it after calling this.
+    function setCardSize(key) {
+        cardSize = CARD_SIZES[key] ? key : '4x6';
+        Object.assign(CARD, CARD_SIZES[cardSize]);
+        Object.assign(BOX, { x0: INSET, y0: INSET, x1: CARD.W - INSET, y1: CARD.H - INSET });
+        MESSAGE_RIGHT = CARD.W / 2 - 4;      // the message half ends 4 mm short of the centre
+        Object.assign(BARCODE, { left: CARD.W - 4.75 * IN, top: CARD.H - 0.625 * IN });
+        Object.assign(api, { MESSAGE_RIGHT, cardSize });
+        if (!(typeof module !== 'undefined' && module.exports)) Object.assign(root, { MESSAGE_RIGHT, cardSize });
+        return cardSize;
+    }
 
     function lastWinterSolstice(date) {
         const y = date.getFullYear();
@@ -104,8 +118,9 @@
         return out;
     }
 
-    const api = { CARD, BOX, EARLY, LATE, TICK_MM, THREAD_MM, MESSAGE_RIGHT, BARCODE,
+    const api = { CARD_SIZES, CARD, BOX, EARLY, LATE, TICK_MM, THREAD_MM, BARCODE, setCardSize,
                   seasonFraction, momentFor, seasonName, allowedOnBack, edgeTicks, threadEnds };
+    setCardSize('4x6');
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     else Object.assign(root, api);
 })(typeof window !== 'undefined' ? window : this);

@@ -1,7 +1,8 @@
 # Ember Days · Postcard
 
 A postcard edition of [Ember Days](https://github.com/lukaszlysakowski/ember-days) for the
-Plotter Postcard Exchange (#ptpx). A 6 × 4 in card, plotted on both sides.
+Plotter Postcard Exchange (#ptpx). A 4 × 6 in card (or 5 × 7 in, which mails at the letter rate),
+plotted on both sides.
 
 **Try it live:** [Ember Days Postcard](https://lukaszlysakowski.github.io/ember-days-postcard/) · [Field Script Postcard](https://lukaszlysakowski.github.io/field-script-postcard/)
 
@@ -19,7 +20,9 @@ Plotter Postcard Exchange (#ptpx). A 6 × 4 in card, plotted on both sides.
 1. *Registration test (2 svg)* on a spare card: front, flip the card over its long edge, back.
    Two tape stops on the plotter bed hold the card's corner at the home corner. Enter any offset
    under *Back of the card* (kept in this browser).
-2. *View: Front*, then *plot* or *serial plot*. Both plot at actual size from the corner.
+2. *View: Front*, then *plot* or *serial plot*. Both plot at actual size from the corner. The
+   **Card** (4×6 / 5×7) and **Plotter** (iDraw A3 / AxiDraw) dropdowns set the Serial Plot
+   panel's paper and machine.
 3. Flip the card over its long edge, *View: Back*, plot.
 
 *Date* previews the card for another day of the year; it sets the moment and the lettering.

@@ -75,3 +75,16 @@ test('a bad offset never yields NaN', () => {
     const t = card.edgeTicks([p], 2, { dx: 'x', dy: undefined });
     assert.ok(t.every(st => st.every(q => Number.isFinite(q.x) && Number.isFinite(q.y))));
 });
+
+test('5 x 7 in card: zones measured from the right and bottom edges; back to 4 x 6', () => {
+    const c = require('../card.js');
+    assert.strictEqual(c.setCardSize('5x7'), '5x7');
+    assert.ok(Math.abs(c.CARD.W - 177.8) < 1e-9 && Math.abs(c.CARD.H - 127) < 1e-9);
+    assert.ok(Math.abs(c.BOX.x1 - 171.8) < 1e-9 && Math.abs(c.BOX.y1 - 121) < 1e-9);
+    assert.ok(Math.abs(c.BARCODE.top - (127 - 15.875)) < 1e-9);
+    assert.ok(!c.allowedOnBack({ x: 100, y: 120 }), 'barcode strip');
+    assert.ok(c.allowedOnBack({ x: 80, y: 100 }), 'message half, lower');
+    assert.ok(!c.allowedOnBack({ x: 90, y: 50 }), 'address half');
+    assert.strictEqual(c.setCardSize('nope'), '4x6');
+    assert.ok(Math.abs(c.CARD.W - 152.4) < 1e-9);
+});

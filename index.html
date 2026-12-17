@@ -353,7 +353,7 @@
     const anchor = document.getElementById('btn-plot') || document.getElementById('btn-svg') || document.getElementById('svgBtn');
     if (anchor) anchor.after(btn);
     else document.body.append(btn);
-    const open = () => { const svg = plotSVG(); if (svg) SerialPlot.open(svg, { actualSize: true }); };
+    const open = () => { const svg = plotSVG(); if (svg) SerialPlot.open(svg, plotOptions()); };
     btn.onclick = () => {
         if (window.SerialPlot) return open();
         const s = document.createElement('script');

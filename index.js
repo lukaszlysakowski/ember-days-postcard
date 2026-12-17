@@ -12,10 +12,13 @@ const PX_PER_MM = 6;
 const RED_CHAINS = 5;
 const PRESETS_KEY = 'emberDaysPostcardPresets';
 const OFFSET_STORE = 'emberDaysPostcard-backOffset';
-const W = CARD.W, H = CARD.H;
+let W = CARD.W, H = CARD.H;
+const CARD_KEYS = ['4x6', '5x7'];
+const PLOTTER_KEYS = ['idraw', 'axidraw'];      // SerialPlot's MACHINES keys
 
 const CONTROL_DEFS = [
     { key: 'view',     label: 'View',     opts: ['Front', 'Back'],                     def: 0, display: true },
+    { key: 'card',     label: 'Card',     opts: ['4×6', '5×7'],                        def: 0, keep: true },
     { key: 'scale',    label: 'Scale',    opts: ['Fine', 'Med', 'Broad'],              def: 0 },
     { key: 'strength', label: 'Strength', opts: ['Low', 'Med', 'High'],                def: 1 },
     { key: 'count',    label: 'Count',    opts: ['Low', 'Med', 'High'],                def: 1 },
@@ -25,7 +28,8 @@ const CONTROL_DEFS = [
     { key: 'wobble',   label: 'Wobble',   opts: ['Off', 'On'],                         def: 0, display: true },
     { key: 'border',   label: 'Border',   opts: ['On', 'Off'],                         def: 0, display: true },
     { key: 'ticks',    label: 'Ticks',    opts: ['Off', 'Sparse', 'Full'],             def: 1, display: true },
-    { key: 'zones',    label: 'Post zones', opts: ['Show', 'Hide'],                    def: 0, display: true }
+    { key: 'zones',    label: 'Post zones', opts: ['Show', 'Hide'],                    def: 0, display: true },
+    { key: 'plotter',  label: 'Plotter',  opts: ['iDraw A3', 'AxiDraw'],               def: 0, display: true }
 ];
 
 const ui = {};
@@ -69,7 +73,8 @@ function letterLines() {
 }
 
 // Left-aligned lines above the barcode strip, shrunk if any would run past the message half.
-const LETTER_X = 8, LETTER_BASE = H - 0.625 * 25.4 - 3, LETTER_LEAD = 1.9;
+const LETTER_X = 8, LETTER_LEAD = 1.9;
+const letterBase = () => BARCODE.top - 3;
 function letterCapMm() {
     let cap = lettering.capMm;
     const room = MESSAGE_RIGHT - LETTER_X;
@@ -81,7 +86,7 @@ function letteringStrokes() {
     if (!letterFont) return [];
     const cap = letterCapMm(), lines = letterLines(), out = [];
     lines.forEach((t, i) => {
-        const base = LETTER_BASE - (lines.length - 1 - i) * cap * LETTER_LEAD;
+        const base = letterBase() - (lines.length - 1 - i) * cap * LETTER_LEAD;
         const cx = LETTER_X + textWidthMm(letterFont, t, cap) / 2;
         for (const st of layoutText(letterFont, t, cap, cx, base)) out.push(st.map(p => ({ x: p.x + backOffset.dx, y: p.y + backOffset.dy })));
     });
@@ -98,8 +103,20 @@ function backStrokes() {
 
 // --- regenerate and draw ------------------------------------------------------------------------
 
+// Lay the card out at the chosen size and fit the canvas to it.
+function applyCard() {
+    setCardSize(CARD_KEYS[ui.card]);
+    W = CARD.W; H = CARD.H;
+    const w = Math.round(W * PX_PER_MM), h = Math.round(H * PX_PER_MM);
+    if (width !== w || height !== h) resizeCanvas(w, h);
+}
+
+// What the Serial Plot panel opens with: 1:1 on a sheet the size of the card, on the chosen plotter.
+function plotOptions() { return { actualSize: true, paper: CARD_KEYS[ui.card], machine: PLOTTER_KEYS[ui.plotter] }; }
+
 function regenerate(newSeed) {
     if (newSeed) state.masterSeed = Math.floor(Math.random() * 1e9);
+    applyCard();
     setGroundBox(BOX);
     updateSeedDisplay();
     rollField();
@@ -208,12 +225,12 @@ function downloadBlob(blob, filename) {
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
-function exportSVG() { downloadBlob(new Blob([plotSVG()], { type: 'image/svg+xml' }), `ember-days-postcard-seed${state.masterSeed}-${currentSide()}.svg`); }
+function exportSVG() { downloadBlob(new Blob([plotSVG()], { type: 'image/svg+xml' }), `ember-days-postcard-${CARD_KEYS[ui.card]}-seed${state.masterSeed}-${currentSide()}.svg`); }
 
 function exportPNG(s) {
     pixelDensity(s);
     renderAll();
-    saveCanvas(`ember-days-postcard-seed${state.masterSeed}-${currentSide()}-${s}x`, 'png');
+    saveCanvas(`ember-days-postcard-${CARD_KEYS[ui.card]}-seed${state.masterSeed}-${currentSide()}-${s}x`, 'png');
     pixelDensity(1);
     renderAll();
 }
@@ -239,7 +256,7 @@ function syncControlButtons() {
 }
 
 function randomizeAll() {
-    for (const d of CONTROL_DEFS) if (!d.display) ui[d.key] = Math.floor(Math.random() * d.opts.length);
+    for (const d of CONTROL_DEFS) if (!d.display && !d.keep) ui[d.key] = Math.floor(Math.random() * d.opts.length);
     syncControlButtons();
     regenerate(true);
 }
@@ -287,6 +304,7 @@ function setupControls() {
     moment.className = 'range-val';
     panel.append(makeRow('Ground', moment));
 
+    let plotterRow = null;   // goes last, under its own heading
     for (const d of CONTROL_DEFS) {
         if (d.key === 'ticks') panel.append(sectionLabel('Back'));
         const sel = document.createElement('select');
@@ -296,7 +314,7 @@ function setupControls() {
         sel.value = String(ui[d.key]);
         sel.addEventListener('change', () => { ui[d.key] = +sel.value; if (d.display) renderAll(); else regenerate(false); });
         ctrlButtons[d.key] = sel;
-        panel.append(makeRow(d.label, sel));
+        if (d.key === 'plotter') plotterRow = makeRow(d.label, sel); else panel.append(makeRow(d.label, sel));
     }
     const font = document.createElement('select');
     font.id = 'letterFont';
@@ -328,6 +346,7 @@ function setupControls() {
     reg.addEventListener('click', exportRegistration);
     panel.append(reg);
 
+    panel.append(sectionLabel('Serial plot'), plotterRow);
     document.getElementById('btn-random').addEventListener('click', randomizeAll);
     document.getElementById('btn-refresh').addEventListener('click', () => regenerate(true));
     document.getElementById('btn-svg').addEventListener('click', exportSVG);
