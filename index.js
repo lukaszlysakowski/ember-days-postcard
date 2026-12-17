@@ -197,7 +197,7 @@ function svgDoc(blackPaths, redPaths, label) {
 function colophon() { return `Ember Days Postcard · seed ${state.masterSeed} · ${fmtDate(state.date)}`; }
 
 // side: 'front' | 'back'
-function buildSVG(side) {
+function buildSVG(side = currentSide()) {   // no side given: the one in view
     if (side === 'back') { const b = backStrokes(); return svgDoc(b.black.map(pathD), b.red.map(pathD), `${colophon()} · back`); }
     const f = state.front;
     const black = f.black.map(s => pathD(wobblePts(s.pts)));
