@@ -3,6 +3,8 @@
 A postcard edition of [Ember Days](https://github.com/lukaszlysakowski/ember-days) for the
 Plotter Postcard Exchange (#ptpx). A 6 × 4 in card, plotted on both sides.
 
+**Try it live:** [Ember Days Postcard](https://lukaszlysakowski.github.io/ember-days-postcard/) · [Field Script Postcard](https://lukaszlysakowski.github.io/field-script-postcard/)
+
 - **Front:** one panel of Gather's ground with its red frontier. The season picks the moment: the
   ground wears through the year and renews at each winter solstice, so a card made in late
   December shows it fresh and one made in early December shows it almost worn away.
