@@ -333,7 +333,7 @@
     btn.id = 'btn-plot';
     btn.textContent = 'plot';
     svgBtn.parentNode.append(btn);
-    const open = () => { const svg = plotSVG(); if (svg) AxiPlot.open(svg, { actualSize: true }); };
+    const open = () => { const svg = plotSVG(); if (svg) AxiPlot.open(svg, plotOptions()); };
     btn.onclick = () => {
         if (window.AxiPlot) return open();
         const s = document.createElement('script');

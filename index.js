@@ -111,7 +111,8 @@ function applyCard() {
     if (width !== w || height !== h) resizeCanvas(w, h);
 }
 
-// What the Serial Plot panel opens with: 1:1 on a sheet the size of the card, on the chosen plotter.
+// What the Plot and Serial Plot panels open with: 1:1 on a sheet the size of the card; Serial Plot
+// also takes the chosen plotter (the Plot panel keeps its own plotter choice).
 function plotOptions() { return { actualSize: true, paper: CARD_KEYS[ui.card], machine: PLOTTER_KEYS[ui.plotter] }; }
 
 function regenerate(newSeed) {
